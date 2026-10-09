@@ -1,5 +1,3 @@
-# Hyprland
-
 Examples are in Lua config syntax first, with the hyprlang version
 after.
 
