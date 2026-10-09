@@ -1,5 +1,3 @@
-# nZlauncher
-
 A launcher for Hyprland that learns how you use it. One input box for
 apps, windows, files, system controls and plain-English commands, ranked
 by what you actually open and when you open it.
