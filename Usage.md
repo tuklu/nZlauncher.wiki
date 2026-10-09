@@ -1,5 +1,3 @@
-# Usage
-
 ## Opening it
 
 `nz bar` toggles the launcher. If it's already open, running it again
