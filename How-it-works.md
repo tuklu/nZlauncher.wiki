@@ -1,5 +1,3 @@
-# How it works
-
 There's no daemon and no cache. Every keystroke runs one function,
 `engine.Query`, which reads the catalog, scans `.desktop` files, asks
 Hyprland for open windows, replays the event log and ranks everything.
