@@ -1,5 +1,3 @@
-# Configuration
-
 Everything lives in `~/.config/neZha/`. Missing files are written with
 defaults on first run, and everything is read again on every launch, so
 edits apply the next time you open the launcher. No rebuild, no reload.
