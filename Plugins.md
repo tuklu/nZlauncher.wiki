@@ -1,5 +1,3 @@
-# Plugins
-
 A plugin is any executable in `~/.config/neZha/providers.d/`. The file
 name is the prefix word. Type `pass github` and nZlauncher runs
 `providers.d/pass github`.
