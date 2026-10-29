@@ -47,7 +47,8 @@ it's padded out with defaults.
 
 Typing ranks the catalog, installed apps and open windows together.
 Every word you type has to match somewhere (name, keywords or group),
-so `lib cal` finds LibreOffice Calc.
+so `lib cal` finds LibreOffice Calc. Typos are forgiven, so `chromuim`
+still finds Chromium (how much, see Sentences).
 
 Apps are also searchable by what they are, not only their name.
 Generic names, desktop keywords and categories are all indexed, so
@@ -55,6 +56,13 @@ Generic names, desktop keywords and categories are all indexed, so
 
 Open windows show up next to the app, so typing `ghostty` gives you
 both "switch to it" and "open another one".
+
+Files show up too, without a prefix, when one matches strongly: its name
+or a word in it starts with what you typed, or it's a file you open
+often. At most two, and strong app matches keep the first places, so a
+file comes first when nothing else fits and second or third when an app
+does. Every word needs three letters for this, and the daemon has to be
+running.
 
 Type a group name to list it: `power`, `toggle`, `capture`, `info`, or
 `apps` for every application.
@@ -65,20 +73,28 @@ The first word can send the query to one provider:
 
 | Type | You get |
 |---|---|
-| `wifi`, `net` | known networks to connect or disconnect, on/off toggles |
+| `wifi`, `net` | networks in range with signal, the radio toggle; known and open ones connect directly, a new secured one opens a terminal that asks for the passphrase. Works with iwd and NetworkManager |
 | `bt`, `bluetooth` | paired devices and their connection state, power toggle |
 | `audio`, `output` | output devices, current one marked |
-| `vol 40`, `volume` | set volume directly, presets, mute |
-| `bright 60`, `brightness` | backlight direct or presets |
+| `vol 40`, `vol +10`, `volume` | set volume directly or by a step, presets, mute and unmute |
+| `bright 60`, `bright -10`, `brightness` | backlight directly or by a step, presets |
 | `ws 3`, `ws move 3` | jump to a workspace, or move the active window there |
 | `monitor`, `display` | hyprmoncfg profiles and auto-detect |
 | `kill chrom` | your processes sorted by CPU, pick to kill |
 | `clip` | clipboard history, pick to copy again |
 | `emoji fire` | 1,784 emoji, pick to copy |
-| `file notes`, `f` | file search with fd, recent files when empty |
+| `file notes`, `f` | file search, reads the rest as a sentence (see below), recent files when empty; nothing found as typed tries the letters in order (`f cfgtoml`) |
 | `keys vol` | every Hyprland keybind, pick to run it |
 | `wallpaper`, `wp` | images in the `wallpaper_dir` setting, pick to set |
 | `transcode` | pick a media file, then a format and resolution |
+| `dnd` | do not disturb on or off (mako, swaync, dunst) |
+| `nightlight 3500`, `night` | warm the screen, or pick the temperature (hyprsunset) |
+| `awake 2h`, `caffeine` | keep the screen from locking and blanking, for a while or until turned off |
+| `profile`, `powermode` | power profiles, the current one marked (power-profiles-daemon, tlp-pd, tuned-ppd) |
+
+A tweak that can't work on this machine says why instead of doing
+nothing, for example power profiles with TLP but no `tlp-pd`. Keep awake
+is held by the daemon, so it needs `nzlauncher serve` running.
 
 If a full TUI for that area is installed (impala, bluetui, wiremix,
 btop, hyprmoncfg), the last entry opens it.
@@ -106,21 +122,96 @@ Two kinds can't be resolved, and you get a notification if you pick one:
 
 ## Sentences
 
-A small fixed grammar, no AI involved. Filler words like `the`, `to`,
-`my`, `a` and `please` are dropped, so "turn off the wifi" and "turn
-wifi off" do the same thing.
+A fixed grammar, no AI involved, so the same words always do the same
+thing in well under a millisecond. Word order doesn't matter, filler
+words like `the`, `to`, `my` and `please` are dropped, common synonyms
+mean the same (`disable` is `off`, `launch` is `open`, `louder` is
+`volume up`), and typos in known words are fixed (`bluetoth`,
+`brigthness`, `yesterdy`, `celcius`).
+
+Typos are measured on a keyboard: a slip onto a neighbouring key
+counts half an edit, a swap of two letters one. Words of 5 to 7 letters
+may carry one edit, from 8 letters two, shorter words none (too many real
+words sit one letter from `wifi` or `file`).
 
 | Verb | Example |
 |---|---|
-| `set`, `change`, `make` | `set volume 40`, `set wallpaper to beach`, `set brightness 60` |
+| `set`, `change`, `make` | `set volume to 40%`, `set wallpaper to beach`, `set brightness 60` |
+| volume, brightness | `volume up`, `volume down 10`, `brightness 40 percent`, `louder`, `dimmer`, `mute`, `unmute` |
 | `open`, `launch`, `start` | `open thunderbird`, `open github.com` |
-| `turn on`, `turn off` | `turn off wifi`, `turn bluetooth on`, `turn on nightlight` |
+| on and off | `wifi off`, `turn bluetooth on`, `disable bluetooth`, `enable nightlight` |
 | `connect`, `disconnect` | `connect mx master`, `disconnect home-5g` |
 | `switch`, `go`, `focus` | `switch to workspace 3`, `go to firefox` |
 | `find` | `find catalog` (file search) |
 | `search`, `google` | `search rust traits` |
-| `kill`, `stop` | `kill chrome` |
-| `remind`, `remember` | `remind me in 30 to check the oven` |
+| `kill`, `stop`, `quit` | `kill chrome` |
+| system | `turn on do not disturb`, `night light off`, `night light 3500`, `keep awake for 2 hours`, `keep the screen on`, `performance mode`, `power saver` |
+| `remind`, `timer` | `remind me in 20 minutes to stretch`, `remind me to call mum in 1h`, `timer 5m`, `set a timer for half an hour` |
+
+### Files
+
+A sentence about files becomes a search of the file index, no syntax
+to remember:
+
+- `pdfs from last week`, `screenshots today`, `invoice docs bigger than 5mb`
+- `images in downloads`, `go files in projects`, `big videos`, `small pngs from october`
+- `report pdf since monday`, `music older than 1 year`, `tax pdf from 2025`, `recent files`
+
+What it understands:
+
+| Kind | Words |
+|---|---|
+| type | `pdf`, `docs`, `images`/`photos`/`pictures`, `screenshots` (also only in ~/Pictures/Screenshots), `videos`, `music`/`songs`/`audio`, `spreadsheets`, `slides`, `archives`, `ebooks`, `code`, `configs`, `fonts`, or an extension: `pngs`, `.go`, `go files` |
+| when | `today`, `yesterday`, `this week`, `last month`, `last year`, `past week`, `past 3 days`, `september 2025`, `from june to august`, `between march and may 2025`, `2024 to 2025`, `2 weeks ago`, `monday`, `october`, `2026-10-01`, `in 2025`, `since ...`, `before ...`, `older than 1 year`, `newer than 3 days`, `recent` |
+| size | `bigger than 5mb`, `over 1gb`, `> 200kb`, `under 1mb`, `between 1mb and 5mb`, `1-5gb`, `1 to 5 mb`, `big` (100 MB+), `huge` (1 GB+), `small` (under 1 MB) |
+| where | `in downloads`, `on desktop`, `in documents`, `in <any folder in home>`, `in ~/some/path` |
+
+Every other word has to appear in the file name, or in its folder path as
+long as one of them is in the name: `f nzlauncher config` finds
+config.toml under a nzlauncher folder. Ranking works like fzf: a word at
+the start of the name beats one at a word start (after `-`, `_`, `.` or
+at a capital), which beats one in the middle, and a name that is exactly
+the word plus an extension beats them all. Files you open often, through
+nzlauncher or any app that records recent files, rank above better
+spelled ones. Then newest first, with your own files before those in
+hidden folders and in build or vendor trees (`build`, `vendor`,
+`third_party`, `dist`). "Last
+week", "last month" and "last year" are the calendar period before this
+one; "past week" and "past 3 days" count back from now. A search that
+finds nothing says what it looked for, so you can tell a typo from an
+empty month.
+
+A type word on its own only counts in the plural: `screenshot` still
+takes a screenshot, `screenshots` lists them. Words that are as often
+part of a name only count as a type in the plural: `configs`, `books`,
+`fonts` are types, `config`, `book`, `font` are words to find. An app whose name starts
+with what you typed stays on top, so an app called Docs is still the
+first hit for `docs`.
+
+## Answers
+
+Some queries are answered right away, as the first result. Enter copies
+the value.
+
+| Kind | Examples |
+|---|---|
+| units | `5 km to miles`, `72f in c`, `44 degrees celsius in fahrenheit`, `44 degrees`, `6 ft in cm`, `how many cm in 6 ft`, `1.5 gb to mib`, `2 cups to ml`, `100 kmh to mph` |
+| currency | `100 usd to inr`, `$100 in inr`, `100$ in inr`, `100 dollars in rupees`, `50 euros to usd`, `100 usd inr` |
+| time | `time in tokyo`, `tokyo time`, `time in japan`, `3pm in london`, `3pm london to new york`, `15:00 utc in ist` |
+| dates | `days until christmas`, `days since 2026-01-01`, `in 30 days`, `10 days ago`, `today + 2 weeks`, `what day is 2026-12-25`, `week number`, a unix timestamp |
+
+Degrees without a unit are the local one: Fahrenheit in the US and the
+few other places that use it, Celsius elsewhere. That comes from
+`LC_MEASUREMENT` when set, then the country of the system time zone,
+then `LANG`, since plenty of people outside the US run en_US.
+
+Units cover length, mass, volume, temperature, data (`gb` is 1000³,
+`gib` 1024³), time, speed and area. Currencies are the ~30 the European
+Central Bank publishes, by code or by name (`dollars`, `rupees`, `yen`);
+the rates are refreshed by the daemon once a day and work offline. Places
+are every city with its own time zone, every country, the common
+abbreviations (`ist`, `pst`, `cet`) and a few big cities without a zone
+(`delhi`, `san francisco`, `beijing`).
 
 ## Fallbacks
 

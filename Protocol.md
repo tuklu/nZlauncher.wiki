@@ -19,11 +19,16 @@ any number of requests.
 ```json
 {"op": "query", "q": "set volume 40", "focused": "firefox"}
 {"op": "ping"}
+{"op": "awake", "q": "3600"}
 ```
 
 - `q` is the text in the input box, empty for the first view.
 - `focused` is the class of the window the user came from. It feeds the
   context ranking; leave it out if you don't know it.
+- `awake` keeps the screen from locking and blanking: `q` is a number of
+  seconds, `0` for until turned off, or `off`. The daemon holds the
+  inhibit, because some services drop it when the caller disconnects.
+  `nzlauncher tweak awake` sends this.
 
 ## Responses
 
@@ -37,7 +42,10 @@ any number of requests.
 ```
 
 Results are already ranked. `display` is `icon` and `name` joined the way
-the built-in faces show them. To run a result, run `cmd` with `sh -c`.
+the built-in faces show them. `hint` is the short text for a right-hand
+column (a key combo, a size, a date; show `group` when it is missing), and
+`preview`, when present, is a file worth showing beside the list: an image
+or a text file. To run a result, run `cmd` with `sh -c`.
 
 ## Learning
 
