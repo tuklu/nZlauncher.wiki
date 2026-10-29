@@ -36,6 +36,16 @@ executable in `providers.d/` and its name becomes a new prefix word.
 
 ## Install
 
+On Arch, build a package from `packaging/`: `arch-bin` installs the release
+binary in seconds, `arch` builds from source (the first build compiles the
+GTK bindings and takes a while).
+
+```sh
+git clone https://github.com/tuklu/nZlauncher && cd nZlauncher/packaging/arch-bin && makepkg -si
+```
+
+Anywhere else:
+
 ```sh
 curl -fsSL https://raw.githubusercontent.com/tuklu/nZlauncher/main/install.sh | bash
 ```
@@ -85,6 +95,7 @@ cliphist + wl-clipboard (clipboard), bluez-utils (bluetooth), iwd
 | [Hyprland](Hyprland) | binds, window and layer rules |
 | [Plugins](Plugins) | writing your own providers |
 | [How it works](How-it-works) | ranking, the learning model, the event log |
+| [Protocol](Protocol) | the engine daemon and its socket, for writing your own frontend |
 | [Development](Development) | building, code layout, adding a provider, releases |
 
 ## License
